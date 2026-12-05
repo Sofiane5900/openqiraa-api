@@ -9,6 +9,8 @@ public sealed class Lemma : BaseEntity
     public string Definition { get; private set; }
     public Guid RootId { get; private set; }
 
+    public Root Root { get; private set; } = null!;
+
     public Lemma(string arabicText, string definition, Guid rootId)
     {
         if (string.IsNullOrWhiteSpace(arabicText))

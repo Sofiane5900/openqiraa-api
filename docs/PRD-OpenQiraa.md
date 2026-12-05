@@ -99,15 +99,15 @@ Chaque user story a un identifiant pour pouvoir la reprendre telle quelle dans l
 
 ### E4 — Lecteur
 
-| ID | User story | Critères d'acceptation                                                                                                     | Prio |
-| --- | --- |----------------------------------------------------------------------------------------------------------------------------| --- |
-| READ-1 | En tant qu'utilisateur, je lis un passage en arabe, de droite à gauche | Police arabe lisible, taille réglable, interligne confortable                                                              | M |
-| READ-2 | En tant qu'utilisateur, je vois chaque mot marqué selon son statut | Nouveau : pointillés bleus ; En cours 1 à 4 : pointillés jaunes de plus en plus pâles ; Connu et Ignoré : sans marque      | M |
-| READ-3 | En tant qu'utilisateur, je touche ou survole un mot pour voir sa fiche | Traduction, racine, lemme ; affichage en moins de 200 ms                                                                   | M |
-| READ-4 | En tant qu'utilisateur, je change le statut d'un mot depuis sa fiche | Boutons Nouveau, 1, 2, 3, 4, Connu, Ignorer ; le statut s'applique au lemme, donc à toutes ses formes dans tous les livres | M |
-| READ-5 | En tant qu'utilisateur, je choisis l'affichage des voyelles courtes | Trois modes : partout, seulement sur les mots non connus, jamais                                                           | M |
+| ID | User story | Critères d'acceptation | Prio |
+| --- | --- | --- | --- |
+| READ-1 | En tant qu'utilisateur, je lis un passage en arabe, de droite à gauche | Police arabe lisible, taille réglable, interligne confortable | M |
+| READ-2 | En tant qu'utilisateur, je vois chaque mot marqué selon son statut | Nouveau : pointillés bleus ; En cours 1 à 4 : pointillés jaunes de plus en plus pâles ; Connu et Ignoré : sans marque | M |
+| READ-3 | En tant qu'utilisateur, je touche ou survole un mot pour voir sa fiche | Traduction, racine, lemme, catégorie grammaticale ; affichage en moins de 200 ms | M |
+| READ-4 | En tant qu'utilisateur, je change le statut d'un mot depuis sa fiche | Boutons Nouveau, 1, 2, 3, 4, Connu, Ignorer ; raccourcis clavier 1 à 4, K et X ; le statut s'applique au lemme, donc à toutes ses formes dans tous les livres | M |
+| READ-5 | En tant qu'utilisateur, je choisis l'affichage des voyelles courtes | Trois modes : partout, seulement sur les mots non connus, jamais | M |
 | READ-6 | En tant qu'utilisateur, je marque toute la page comme lue | Bouton « Page terminée » : les mots restants en Nouveau passent en Connu (option désactivable) ; statistiques mises à jour | S |
-| READ-7 | En tant qu'utilisateur, j'affiche la traduction d'une phrase | Traduction de phrase seulement si elle existe dans le livre source ; sinon le bouton n'apparaît pas                        | S |
+| READ-7 | En tant qu'utilisateur, j'affiche la traduction d'une phrase | Traduction de phrase seulement si elle existe dans le livre source ; sinon le bouton n'apparaît pas | S |
 
 ## 5. Exigences fonctionnelles — vocabulaire et progression
 
@@ -190,23 +190,25 @@ Le PRD fixe seulement ce que le projet doit faire pratiquer. Les autres choix te
 
 ## 8. Jalons
 
-Chaque jalon se termine par un déploiement en production sur Azure. Les durées sont des estimations pour un développeur seul, à temps partiel.
+Chaque jalon se termine par un déploiement en production sur Azure. Chaque story est livrée avec ses tests, en tranches verticales. Règles et sources : `Jalons-regles-et-sources.md`.
 
-1. **J0 — Fondations** : une API ASP.NET Core minimale, Docker, le pipeline CI/CD jusqu'à Azure.
-   - Terminé quand : un commit sur la branche principale se retrouve en production sans intervention manuelle.
-2. **J1 — Authentification et bibliothèque** : authentification (AUTH-1, 2, 4), un livre ajouté à la main, bibliothèque (LIB-1, 4).
-   - Terminé quand : tu crées un compte, tu te connectes et tu parcours la bibliothèque.
-3. **J2 — Lecteur et banque de mots** : lecteur (READ-1 à 4), banque de mots (BANK-1, 2).
-   - Terminé quand : tu lis un passage et ta banque se remplit.
-4. **J3 — Import automatique** : IMP-1 à 3 et 5, dictionnaire (DICT-1, 3).
-   - Terminé quand : 5 livres importés et publiés sans toucher à la base à la main.
-5. **J4 — Révisions** : CARD-1 à 3, compteur de rencontres (BANK-4, 5), modes des voyelles (READ-5).
-   - Terminé quand : tu révises chaque jour avec des cartes issues de tes lectures.
-6. **J5 — Tableau de bord et production** : DASH-1, 2, 4, 5, pourcentage compris (LIB-2), monitoring et alertes, AUTH-3, 5, 6.
-   - Terminé quand : la V1 est utilisable au quotidien et surveillée.
-7. **Après la V1** : les stories « S », puis le journal, l'audio et l'import par les utilisateurs.
+1. **J0 — Squelette marchant** : première tranche avec Lemma (EF Core, PostgreSQL en docker-compose, `GET /lemmas/{id}`), Docker, CI/CD jusqu'à Azure, secrets hors du code, health check, alerte de budget.
+    - Terminé quand : un commit sur la branche principale se retrouve en production sans intervention manuelle.
+2. **J1 — Authentification** : AUTH-1, 2, 4, 5, 6.
+    - Terminé quand : tu crées un compte, tu te connectes et tu réinitialises ton mot de passe.
+3. **J2 — Bibliothèque** : un livre ajouté à la main, LIB-1, 5.
+    - Terminé quand : tu parcours la bibliothèque et tu ouvres la fiche d'un livre.
+4. **J3 — Lecteur et banque de mots** : corpus pré-analysé, READ-1 à 4, BANK-1, 2, DICT-1, 3, LIB-4.
+    - Terminé quand : tu lis un passage, tu vois la traduction d'un mot et ta banque se remplit.
+5. **J4 — Import automatique** : IMP-1 à 3 et 5.
+    - Terminé quand : 5 livres importés et publiés sans toucher à la base à la main.
+6. **J5 — Révisions** : CARD-1 à 3, BANK-4, 5, READ-5.
+    - Terminé quand : tu révises chaque jour avec des cartes issues de tes lectures.
+7. **J6 — Tableau de bord et production** : DASH-1, 2, 4, 5, LIB-2, monitoring et alertes, AUTH-3 (avant d'ouvrir à d'autres utilisateurs).
+    - Terminé quand : la V1 est utilisable au quotidien et surveillée.
+8. **Après la V1** : les stories « S », puis le journal, l'audio et l'import par les utilisateurs.
 
-**Fenêtre de mars 2027** : J0 à J3 sont visés avant le démarrage du poste en mars 2027. J4 et J5 sont hors de cette fenêtre et se poursuivent ensuite ; c'est un choix de périmètre assumé, pas un échec.
+**Fenêtre de mars 2027** : J0 à J3 sont visés avant le démarrage du poste en mars 2027. J4 à J6 sont hors de cette fenêtre et se poursuivent ensuite ; c'est un choix de périmètre assumé, pas un échec.
 
 ## 9. Risques et questions ouvertes
 
