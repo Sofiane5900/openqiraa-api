@@ -8,7 +8,7 @@ public class UserLemmaTests
     [Fact]
     public void Constructor_WithoutUserId_ThrowsDomainException()
     {
-        Action act = () => new UserLemma(Guid.Empty, Guid.NewGuid());
+        Action act = () => new UserLemma("", Guid.NewGuid());
 
         Assert.Throws<DomainException>(act);
     }
@@ -16,7 +16,7 @@ public class UserLemmaTests
     [Fact]
     public void Constructor_WithoutLemmaId_ThrowsDomainException()
     {
-        Action act = () => new UserLemma(Guid.NewGuid(), Guid.Empty);
+        Action act = () => new UserLemma(" ", Guid.Empty);
 
         Assert.Throws<DomainException>(act);
     }
@@ -24,7 +24,7 @@ public class UserLemmaTests
     [Fact]
     public void Constructor_WithValidParameters_CreatesUserLemma()
     {
-        Guid userId = Guid.NewGuid();
+        string userId = "testid";
         Guid lemmaId = Guid.NewGuid();
 
         UserLemma userLemma = new(userId, lemmaId);
@@ -40,7 +40,7 @@ public class UserLemmaTests
     [InlineData(LemmaStatus.Ignore)]
     public void ChangeStatus_WithSameStatus_DoesNotChangeStatusChangedAt(LemmaStatus status)
     {
-        UserLemma userLemma = new(Guid.NewGuid(), Guid.NewGuid());
+        UserLemma userLemma = new("test", Guid.NewGuid());
         // first status assignation
         userLemma.ChangeStatus(status, userLemma.StatusChangedAt.AddHours(1));
         DateTime dateTime = userLemma.StatusChangedAt;
@@ -58,7 +58,7 @@ public class UserLemmaTests
         LemmaStatus status
     )
     {
-        UserLemma userLemma = new(Guid.NewGuid(), Guid.NewGuid());
+        UserLemma userLemma = new("test", Guid.NewGuid());
         LemmaStatus currentStatus = userLemma.Status;
         DateTime currentDate = userLemma.StatusChangedAt;
         Action act = () => userLemma.ChangeStatus(status, userLemma.StatusChangedAt.AddHours(1));
@@ -73,7 +73,7 @@ public class UserLemmaTests
     [InlineData(LemmaStatus.Ignore)]
     public void ChangeStatus_WithNewStatus_ChangesStatus(LemmaStatus status)
     {
-        UserLemma userLemma = new(Guid.NewGuid(), Guid.NewGuid());
+        UserLemma userLemma = new("test", Guid.NewGuid());
         userLemma.ChangeStatus(status, userLemma.StatusChangedAt.AddHours(1));
 
         Assert.Equal(status, userLemma.Status);
@@ -85,7 +85,7 @@ public class UserLemmaTests
     [InlineData(LemmaStatus.Learning3)]
     public void ChangeStatus_WithNewStatus_ChangesStatusChangedAt(LemmaStatus status)
     {
-        UserLemma userLemma = new(Guid.NewGuid(), Guid.NewGuid());
+        UserLemma userLemma = new("test", Guid.NewGuid());
         DateTime newDate = userLemma.StatusChangedAt.AddHours(1);
 
         userLemma.ChangeStatus(status, newDate);

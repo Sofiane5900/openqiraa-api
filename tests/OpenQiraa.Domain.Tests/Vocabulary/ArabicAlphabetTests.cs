@@ -31,7 +31,7 @@ public class ArabicAlphabetTests
     [InlineData('ْ')] // soukoun
     public void IsHaraka_WithHaraka_ReturnsTrue(char c)
     {
-        Assert.True(ArabicAlphabet.isHaraka(c));
+        Assert.True(ArabicAlphabet.IsHaraka(c));
     }
 
     [Theory]
@@ -40,7 +40,7 @@ public class ArabicAlphabetTests
     [InlineData('a')]
     public void IsHaraka_WithNonHaraka_ReturnsFalse(char c)
     {
-        Assert.False(ArabicAlphabet.isHaraka(c));
+        Assert.False(ArabicAlphabet.IsHaraka(c));
     }
 
     [Theory]
