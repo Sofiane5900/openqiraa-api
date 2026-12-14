@@ -7,11 +7,11 @@ public sealed class Lemma : BaseEntity
 {
     public string ArabicText { get; private set; }
     public string Definition { get; private set; }
-    public Guid RootId { get; private set; }
+    public Guid? RootId { get; private set; }
 
-    public Root Root { get; private set; } = null!;
+    public Root? Root { get; private set; }
 
-    public Lemma(string arabicText, string definition, Guid rootId)
+    public Lemma(string arabicText, string definition, Guid? rootId)
     {
         if (string.IsNullOrWhiteSpace(arabicText))
         {

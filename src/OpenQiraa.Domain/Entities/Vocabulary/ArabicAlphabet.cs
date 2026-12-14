@@ -24,7 +24,7 @@ public static class ArabicAlphabet
         return true;
     }
 
-    public static bool isHaraka(char c)
+    public static bool IsHaraka(char c)
     {
         if (c < FirstHaraka || c > LastHaraka)
         {
@@ -36,7 +36,7 @@ public static class ArabicAlphabet
 
     public static bool IsLetterOrHaraka(char c)
     {
-        if (IsLetter(c) || isHaraka(c))
+        if (IsLetter(c) || IsHaraka(c))
         {
             return true;
         }

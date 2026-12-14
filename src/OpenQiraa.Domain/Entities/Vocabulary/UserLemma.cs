@@ -4,14 +4,14 @@ namespace OpenQiraa.Domain.Entities;
 
 public sealed class UserLemma : BaseEntity
 {
-    public Guid UserId { get; private set; }
+    public string UserId { get; private set; }
     public Guid LemmaId { get; private set; }
     public LemmaStatus Status { get; private set; }
     public DateTime StatusChangedAt { get; private set; }
 
-    public UserLemma(Guid userId, Guid lemmaId)
+    public UserLemma(string userId, Guid lemmaId)
     {
-        if (userId == Guid.Empty)
+        if (String.IsNullOrWhiteSpace(userId))
         {
             throw new DomainException("A user is required.");
         }
@@ -31,7 +31,6 @@ public sealed class UserLemma : BaseEntity
         {
             return;
         }
-        // value should always be defined in the enum
         if (!Enum.IsDefined(newStatus))
         {
             throw new ArgumentOutOfRangeException(nameof(newStatus));

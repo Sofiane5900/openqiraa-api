@@ -19,10 +19,13 @@ public sealed class Root : BaseEntity
         {
             throw new DomainException("A root should consist of Arabic letters only.");
         }
+
         if (letters.Length < 3 || letters.Length > 5)
+        {
             throw new DomainException(
                 "A root should not be less than 3 letters, or more than 5 letters."
             );
+        }
 
         ArabicLetters = letters;
     }
