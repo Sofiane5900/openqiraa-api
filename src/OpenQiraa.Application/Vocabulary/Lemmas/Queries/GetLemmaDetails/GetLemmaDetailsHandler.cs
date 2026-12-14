@@ -20,7 +20,7 @@ public sealed class GetLemmaDetailsHandler
                 l.Id,
                 l.ArabicText,
                 l.Definition,
-                l.Root.ArabicLetters
+                l.Root!.ArabicLetters
             ))
             .FirstOrDefaultAsync(ct);
     }

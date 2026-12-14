@@ -1,6 +1,22 @@
+using Microsoft.EntityFrameworkCore;
+using OpenQiraa.Application.Common;
+using OpenQiraa.Domain.Entities;
+
 namespace OpenQiraa.Infrastructure.Data;
 
-public class AppDbContext
+public sealed class AppDbContext : DbContext, IAppDbContext
 {
-    
+    public AppDbContext(DbContextOptions<AppDbContext> options)
+        : base(options) { }
+
+    public DbSet<Lemma> Lemmas { get; set; }
+    public DbSet<Root> Roots { get; set; }
+    public DbSet<UserLemma> UserLemmas { get; set; }
+    public DbSet<Word> Words { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+    }
 }
