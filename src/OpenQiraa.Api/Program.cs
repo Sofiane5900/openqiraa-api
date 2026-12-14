@@ -1,6 +1,28 @@
-var builder = WebApplication.CreateBuilder(args);
-var app = builder.Build();
+using OpenQiraa.Application.Vocabulary.Lemmas.Queries.GetLemmaDetails;
+using Scalar.AspNetCore;
 
-app.MapGet("/", () => "Hello World!");
+namespace OpenQiraa.Api;
 
-app.Run();
+public class Program
+{
+    public static void Main(string[] args)
+    {
+        // config phase
+        var builder = WebApplication.CreateBuilder(args);
+        // Add services to the container
+        builder.Services.AddScoped<GetLemmaDetailsHandler>();
+        builder.Services.AddControllers();
+        builder.Services.AddOpenApi();
+        // execution phase
+        var app = builder.Build();
+        if (app.Environment.IsDevelopment())
+        {
+            app.MapOpenApi();
+            app.MapScalarApiReference();
+        }
+
+        app.UseHttpsRedirection();
+        app.MapControllers();
+        app.Run();
+    }
+}
