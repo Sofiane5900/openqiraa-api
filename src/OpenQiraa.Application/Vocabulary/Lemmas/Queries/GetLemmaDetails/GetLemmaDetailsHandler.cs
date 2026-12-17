@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using OpenQiraa.Application.Common;
+using OpenQiraa.Application.Common.Interfaces;
 
 namespace OpenQiraa.Application.Vocabulary.Lemmas.Queries.GetLemmaDetails;
 

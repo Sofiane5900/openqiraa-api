@@ -1,0 +1,17 @@
+using OpenQiraa.Application.Vocabulary.Lemmas.Commands;
+using OpenQiraa.Application.Vocabulary.Lemmas.Commands.UpdateLemmaStatus;
+using OpenQiraa.Application.Vocabulary.Lemmas.Queries.GetLemmaDetails;
+
+namespace Microsoft.Extensions.DependencyInjection;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddApplicationServices(this IServiceCollection services)
+    {
+        services.AddScoped<GetLemmaDetailsHandler>();
+        services.AddScoped<UpdateLemmaDefinitionHandler>();
+        services.AddScoped<UpdateLemmaStatusHandler>();
+
+        return services;
+    }
+}
