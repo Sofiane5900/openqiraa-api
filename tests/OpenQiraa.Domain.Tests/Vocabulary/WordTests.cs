@@ -13,7 +13,8 @@ public class WordTests
     public void Constructor_WithNullOrWhiteSpaceArabicText_ThrowsDomainException(string? arabicText)
     {
         Action act = () => new Word(arabicText!, Guid.NewGuid());
-        Assert.Throws<DomainException>(act);
+
+        Should.Throw<DomainException>(act);
     }
 
     [Theory]
@@ -22,12 +23,12 @@ public class WordTests
     [InlineData("\tيَكْتُبُ\n", "يَكْتُبُ")] // yaktubu with harakat, tab + newline
     public void Constructor_WithSurroundingSpace_StoresTrimmedArabicText(
         string input,
-        string excepted
+        string expected
     )
     {
         Word word = new Word(input, Guid.NewGuid());
 
-        Assert.Equal(excepted, word.ArabicText);
+        word.ArabicText.ShouldBe(expected);
     }
 
     [Theory]
@@ -36,9 +37,33 @@ public class WordTests
     [InlineData("كـتاب")] // tatweel inside
     [InlineData("كتاب?")] // punctuation
     [InlineData("كت اب")] // space in the middle
-    public void Constructor_WithNonArabicLettersOrHarakats_ThrowsDomainExcepton(string? arabicText)
+    public void Constructor_WithNonArabicLettersOrHarakats_ThrowsDomainException(string? arabicText)
     {
         Action act = () => new Word(arabicText!, Guid.NewGuid());
-        Assert.Throws<DomainException>(act);
+
+        Should.Throw<DomainException>(act);
+    }
+
+    [Fact]
+    public void Constructor_WithoutLemmaId_ThrowsDomainException()
+    {
+        Action act = () => new Word("كتاب", Guid.Empty);
+
+        DomainException exception = Should.Throw<DomainException>(act);
+
+        exception.Message.ShouldBe("A lemma is required.");
+    }
+
+    [Theory]
+    [InlineData("كتاب")] // kitab, without harakat
+    [InlineData("يَكْتُبُ")] // yaktubu, with harakat
+    public void Constructor_WithValidParameters_CreatesWord(string arabicText)
+    {
+        Guid lemmaId = Guid.NewGuid();
+
+        Word word = new(arabicText, lemmaId);
+
+        word.ArabicText.ShouldBe(arabicText);
+        word.LemmaId.ShouldBe(lemmaId);
     }
 }

@@ -10,7 +10,7 @@ public class UserLemmaTests
     {
         Action act = () => new UserLemma("", Guid.NewGuid());
 
-        Assert.Throws<DomainException>(act);
+        Should.Throw<DomainException>(act);
     }
 
     [Fact]
@@ -18,7 +18,7 @@ public class UserLemmaTests
     {
         Action act = () => new UserLemma(" ", Guid.Empty);
 
-        Assert.Throws<DomainException>(act);
+        Should.Throw<DomainException>(act);
     }
 
     [Fact]
@@ -29,9 +29,9 @@ public class UserLemmaTests
 
         UserLemma userLemma = new(userId, lemmaId);
 
-        Assert.Equal(userId, userLemma.UserId);
-        Assert.Equal(lemmaId, userLemma.LemmaId);
-        Assert.Equal(LemmaStatus.New, userLemma.Status);
+        userLemma.UserId.ShouldBe(userId);
+        userLemma.LemmaId.ShouldBe(lemmaId);
+        userLemma.Status.ShouldBe(LemmaStatus.New);
     }
 
     [Theory]
@@ -47,7 +47,7 @@ public class UserLemmaTests
         // assigning new status
         userLemma.ChangeStatus(status, userLemma.StatusChangedAt.AddHours(2));
 
-        Assert.Equal(dateTime, userLemma.StatusChangedAt);
+        userLemma.StatusChangedAt.ShouldBe(dateTime);
     }
 
     [Theory]
@@ -63,9 +63,9 @@ public class UserLemmaTests
         DateTime currentDate = userLemma.StatusChangedAt;
         Action act = () => userLemma.ChangeStatus(status, userLemma.StatusChangedAt.AddHours(1));
 
-        Assert.Throws<ArgumentOutOfRangeException>(act);
-        Assert.Equal(currentStatus, userLemma.Status);
-        Assert.Equal(currentDate, userLemma.StatusChangedAt);
+        Should.Throw<ArgumentOutOfRangeException>(act);
+        userLemma.Status.ShouldBe(currentStatus);
+        userLemma.StatusChangedAt.ShouldBe(currentDate);
     }
 
     [Theory]
@@ -76,7 +76,7 @@ public class UserLemmaTests
         UserLemma userLemma = new("test", Guid.NewGuid());
         userLemma.ChangeStatus(status, userLemma.StatusChangedAt.AddHours(1));
 
-        Assert.Equal(status, userLemma.Status);
+        userLemma.Status.ShouldBe(status);
     }
 
     [Theory]
@@ -90,6 +90,27 @@ public class UserLemmaTests
 
         userLemma.ChangeStatus(status, newDate);
 
-        Assert.Equal(newDate, userLemma.StatusChangedAt);
+        userLemma.StatusChangedAt.ShouldBe(newDate);
+    }
+
+    [Fact]
+    public void Constructor_WithNullUserId_ThrowsDomainException()
+    {
+        Action act = () => new UserLemma(null!, Guid.NewGuid());
+
+        DomainException exception = Should.Throw<DomainException>(act);
+
+        exception.Message.ShouldBe("A user is required.");
+    }
+
+    [Fact]
+    public void Constructor_WithValidParameters_SetsStatusChangedAtCloseToUtcNow()
+    {
+        DateTime before = DateTime.UtcNow.AddMinutes(-5);
+        DateTime after = DateTime.UtcNow.AddMinutes(5);
+
+        UserLemma userLemma = new("test", Guid.NewGuid());
+
+        userLemma.StatusChangedAt.ShouldBeInRange(before, after);
     }
 }

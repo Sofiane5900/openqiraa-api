@@ -15,7 +15,8 @@ public class RootTests
     )
     {
         Root root = new Root(input);
-        Assert.Equal(expected, root.ArabicLetters);
+
+        root.ArabicLetters.ShouldBe(expected);
     }
 
     [Theory]
@@ -25,17 +26,19 @@ public class RootTests
     public void Constructor_WithNullOrEmptyString_ThrowsDomainException(string? letters)
     {
         Action act = () => new Root(letters);
-        Assert.Throws<DomainException>(act);
+
+        Should.Throw<DomainException>(act);
     }
 
     [Theory]
     [InlineData("1")]
     [InlineData("كت1")]
     [InlineData("Arbre")]
-    public void Construtor_WithNonArabicLetters_ThrowsDomainException(string letters)
+    public void Constructor_WithNonArabicLetters_ThrowsDomainException(string letters)
     {
         Action act = () => new Root(letters);
-        Assert.Throws<DomainException>(act);
+
+        Should.Throw<DomainException>(act);
     }
 
     [Theory]
@@ -45,7 +48,8 @@ public class RootTests
     public void Constructor_WithInvalidLength_ThrowsDomainException(string letters)
     {
         Action act = () => new Root(letters);
-        Assert.Throws<DomainException>(act);
+
+        Should.Throw<DomainException>(act);
     }
 
     [Theory]
@@ -55,6 +59,7 @@ public class RootTests
     public void Constructor_WithValidLetters_CreatesRoot(string letters)
     {
         Root root = new(letters);
-        Assert.Equal(letters, root.ArabicLetters);
+
+        root.ArabicLetters.ShouldBe(letters);
     }
 }

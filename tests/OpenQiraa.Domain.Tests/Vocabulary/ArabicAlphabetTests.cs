@@ -8,9 +8,9 @@ public class ArabicAlphabetTests
     [InlineData('ء')] // hamza, first letter
     [InlineData('ك')] // kaf, middle of range
     [InlineData('ي')] // ya, last letter
-    public void isLetter_WithLetter_ReturnsTrue(char c)
+    public void IsLetter_WithLetter_ReturnsTrue(char c)
     {
-        Assert.True(ArabicAlphabet.IsLetter(c));
+        ArabicAlphabet.IsLetter(c).ShouldBeTrue();
     }
 
     [Theory]
@@ -19,9 +19,9 @@ public class ArabicAlphabetTests
     [InlineData('َ')] // fatha
     [InlineData('ـ')] // tatweel, in range but excluded
     [InlineData('a')] // latin
-    public void isLetter_WithNonLetter_ReturnsFalse(char c)
+    public void IsLetter_WithNonLetter_ReturnsFalse(char c)
     {
-        Assert.False(ArabicAlphabet.IsLetter(c));
+        ArabicAlphabet.IsLetter(c).ShouldBeFalse();
     }
 
     [Theory]
@@ -31,7 +31,7 @@ public class ArabicAlphabetTests
     [InlineData('ْ')] // soukoun
     public void IsHaraka_WithHaraka_ReturnsTrue(char c)
     {
-        Assert.True(ArabicAlphabet.IsHaraka(c));
+        ArabicAlphabet.IsHaraka(c).ShouldBeTrue();
     }
 
     [Theory]
@@ -40,7 +40,7 @@ public class ArabicAlphabetTests
     [InlineData('a')]
     public void IsHaraka_WithNonHaraka_ReturnsFalse(char c)
     {
-        Assert.False(ArabicAlphabet.IsHaraka(c));
+        ArabicAlphabet.IsHaraka(c).ShouldBeFalse();
     }
 
     [Theory]
@@ -50,7 +50,7 @@ public class ArabicAlphabetTests
     [InlineData('ْ')] // soukoun, last haraka
     public void IsLetterOrHaraka_WithLetterOrHaraka_ReturnsTrue(char c)
     {
-        Assert.True(ArabicAlphabet.IsLetterOrHaraka(c));
+        ArabicAlphabet.IsLetterOrHaraka(c).ShouldBeTrue();
     }
 
     [Theory]
@@ -60,6 +60,6 @@ public class ArabicAlphabetTests
     [InlineData(' ')] // space
     public void IsLetterOrHaraka_WithOtherCharacter_ReturnsFalse(char c)
     {
-        Assert.False(ArabicAlphabet.IsLetterOrHaraka(c));
+        ArabicAlphabet.IsLetterOrHaraka(c).ShouldBeFalse();
     }
 }
