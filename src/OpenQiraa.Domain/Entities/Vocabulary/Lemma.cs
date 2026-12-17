@@ -11,6 +11,8 @@ public sealed class Lemma : BaseEntity
 
     public Root? Root { get; private set; }
 
+    private Lemma() { }
+
     public Lemma(string arabicText, string definition, Guid? rootId)
     {
         if (string.IsNullOrWhiteSpace(arabicText))
@@ -25,21 +27,25 @@ public sealed class Lemma : BaseEntity
                 "A Lemma" + " should consist of Arabic letters or harakats only."
             );
         }
+        if (rootId == Guid.Empty)
+        {
+            throw new DomainException("RootId cannot be empty.");
+        }
+
+        ArabicText = arabicTextTrimmed;
+
+        ChangeDefinition(definition);
+        RootId = rootId;
+    }
+
+    public void ChangeDefinition(string definition)
+    {
         if (string.IsNullOrWhiteSpace(definition))
         {
             throw new DomainException("A definition is required.");
         }
         var definitionTrimmed = definition.Trim();
 
-        if (rootId == Guid.Empty)
-        {
-            throw new DomainException("A root is required.");
-        }
-
-        ArabicText = arabicTextTrimmed;
-
         Definition = definitionTrimmed;
-
-        RootId = rootId;
     }
 }
