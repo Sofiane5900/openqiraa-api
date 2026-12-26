@@ -6,6 +6,8 @@
     <Project Path="src\OpenQiraa.Infrastructure\OpenQiraa.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/OpenQiraa.Api.IntegrationTests/OpenQiraa.Api.IntegrationTests.csproj" />
+    <Project Path="tests/OpenQiraa.Application.Tests/OpenQiraa.Application.Tests.csproj" />
     <Project Path="tests/OpenQiraa.Domain.Tests/OpenQiraa.Domain.Tests.csproj" />
   </Folder>
 </Solution>
