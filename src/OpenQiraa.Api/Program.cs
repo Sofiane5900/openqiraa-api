@@ -1,4 +1,3 @@
-using OpenQiraa.Application.Vocabulary.Lemmas.Queries.GetLemmaDetails;
 using Scalar.AspNetCore;
 
 namespace OpenQiraa.Api;
@@ -9,10 +8,11 @@ public class Program
     {
         // config phase
         var builder = WebApplication.CreateBuilder(args);
-        // Add services to the container
-        builder.Services.AddScoped<GetLemmaDetailsHandler>();
-        builder.Services.AddControllers();
-        builder.Services.AddOpenApi();
+        builder
+            .Services.AddApplicationServices()
+            .AddInfrastructureServices(builder.Configuration)
+            .AddApiServices(builder.Configuration);
+
         // execution phase
         var app = builder.Build();
         if (app.Environment.IsDevelopment())
@@ -22,6 +22,8 @@ public class Program
         }
 
         app.UseHttpsRedirection();
+        app.UseAuthentication();
+        app.UseAuthorization();
         app.MapControllers();
         app.Run();
     }
