@@ -14,6 +14,14 @@ public sealed class LemmasControllerTests : IClassFixture<ApiFactory>
         _factory = factory;
     }
 
+    // A client with the test user header: authenticated as ApiFactory.TestUserId.
+    private HttpClient CreateAuthenticatedClient()
+    {
+        var client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Add(TestAuthHandler.UserIdHeader, ApiFactory.TestUserId);
+        return client;
+    }
+
     private async Task<Lemma> SeedLemmaAsync()
     {
         var lemma = new Lemma("سَلَام", "paix", _factory.SeededRoot.Id);
@@ -28,7 +36,7 @@ public sealed class LemmasControllerTests : IClassFixture<ApiFactory>
     public async Task UpdateDefinition_WithExistingLemma_ReturnsNoContentAndSavesNewDefinition()
     {
         var lemma = await SeedLemmaAsync();
-        var client = _factory.CreateClient();
+        var client = CreateAuthenticatedClient();
 
         var response = await client.PutAsJsonAsync(
             $"/api/lemmas/{lemma.Id}/definition",
@@ -44,7 +52,7 @@ public sealed class LemmasControllerTests : IClassFixture<ApiFactory>
     [Fact]
     public async Task UpdateDefinition_WithUnknownLemmaId_ReturnsNotFound()
     {
-        var client = _factory.CreateClient();
+        var client = CreateAuthenticatedClient();
         var unknownId = Guid.NewGuid();
 
         var response = await client.PutAsJsonAsync(
@@ -59,7 +67,7 @@ public sealed class LemmasControllerTests : IClassFixture<ApiFactory>
     public async Task UpdateDefinition_WithRouteIdDifferentFromBodyLemmaId_ReturnsBadRequest()
     {
         var lemma = await SeedLemmaAsync();
-        var client = _factory.CreateClient();
+        var client = CreateAuthenticatedClient();
 
         var response = await client.PutAsJsonAsync(
             $"/api/lemmas/{Guid.NewGuid()}/definition",
@@ -78,7 +86,7 @@ public sealed class LemmasControllerTests : IClassFixture<ApiFactory>
     public async Task UpdateStatus_WithExistingLemma_ReturnsNoContentAndSavesUserLemma()
     {
         var lemma = await SeedLemmaAsync();
-        var client = _factory.CreateClient();
+        var client = CreateAuthenticatedClient();
 
         var response = await client.PutAsJsonAsync(
             $"/api/lemmas/{lemma.Id}/status",
@@ -96,7 +104,7 @@ public sealed class LemmasControllerTests : IClassFixture<ApiFactory>
     [Fact]
     public async Task UpdateStatus_WithUnknownLemmaId_ReturnsNotFound()
     {
-        var client = _factory.CreateClient();
+        var client = CreateAuthenticatedClient();
         var unknownId = Guid.NewGuid();
 
         var response = await client.PutAsJsonAsync(
@@ -111,7 +119,7 @@ public sealed class LemmasControllerTests : IClassFixture<ApiFactory>
     public async Task UpdateStatus_WithRouteIdDifferentFromBodyLemmaId_ReturnsBadRequest()
     {
         var lemma = await SeedLemmaAsync();
-        var client = _factory.CreateClient();
+        var client = CreateAuthenticatedClient();
 
         var response = await client.PutAsJsonAsync(
             $"/api/lemmas/{Guid.NewGuid()}/status",
@@ -131,7 +139,7 @@ public sealed class LemmasControllerTests : IClassFixture<ApiFactory>
     public async Task GetById_WithExistingLemma_ReturnsLemmaDetails()
     {
         var lemma = await SeedLemmaAsync();
-        var client = _factory.CreateClient();
+        var client = CreateAuthenticatedClient();
 
         var response = await client.GetAsync($"/api/lemmas/{lemma.Id}");
 
@@ -147,10 +155,49 @@ public sealed class LemmasControllerTests : IClassFixture<ApiFactory>
     [Fact]
     public async Task GetById_WithUnknownLemmaId_ReturnsNotFound()
     {
-        var client = _factory.CreateClient();
+        var client = CreateAuthenticatedClient();
 
         var response = await client.GetAsync($"/api/lemmas/{Guid.NewGuid()}");
 
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    // Authorization
+
+    [Fact]
+    public async Task Endpoints_WithoutAuthentication_ReturnUnauthorized()
+    {
+        // A client without the test user header is anonymous.
+        var client = _factory.CreateClient();
+
+        var getById = await client.GetAsync($"/api/lemmas/{Guid.NewGuid()}");
+        var updateDefinition = await client.PutAsJsonAsync(
+            $"/api/lemmas/{Guid.NewGuid()}/definition",
+            new { lemmaId = Guid.NewGuid(), definition = "salut" }
+        );
+        var updateStatus = await client.PutAsJsonAsync(
+            $"/api/lemmas/{Guid.NewGuid()}/status",
+            new { lemmaId = Guid.NewGuid(), status = LemmaStatus.Known }
+        );
+
+        getById.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        updateDefinition.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        updateStatus.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    // Body validation
+
+    [Fact]
+    public async Task UpdateDefinition_WithNullDefinition_ReturnsBadRequest()
+    {
+        var lemma = await SeedLemmaAsync();
+        var client = CreateAuthenticatedClient();
+
+        var response = await client.PutAsJsonAsync(
+            $"/api/lemmas/{lemma.Id}/definition",
+            new { lemmaId = lemma.Id, definition = (string?)null }
+        );
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
 }

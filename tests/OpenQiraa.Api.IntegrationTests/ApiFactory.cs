@@ -96,12 +96,15 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 }
 
 /// <summary>
-/// Authenticates every request as <see cref="ApiFactory.TestUserId"/> (claim "sub"),
-/// standing in for the Auth0 JWT bearer scheme used in production.
+/// Stands in for the Auth0 JWT bearer scheme used in production.
+/// A request carrying the <see cref="UserIdHeader"/> header is authenticated as that
+/// user (claim "sub"); a request without it stays anonymous, so [Authorize] endpoints
+/// return 401 just like a request without a valid token.
 /// </summary>
 internal sealed class TestAuthHandler : AuthenticationHandler<AuthenticationSchemeOptions>
 {
     public const string SchemeName = "TestScheme";
+    public const string UserIdHeader = "X-Test-User";
 
     public TestAuthHandler(
         IOptionsMonitor<AuthenticationSchemeOptions> options,
@@ -112,7 +115,12 @@ internal sealed class TestAuthHandler : AuthenticationHandler<AuthenticationSche
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
-        var claims = new[] { new Claim("sub", ApiFactory.TestUserId) };
+        if (!Request.Headers.TryGetValue(UserIdHeader, out var userId))
+        {
+            return Task.FromResult(AuthenticateResult.NoResult());
+        }
+
+        var claims = new[] { new Claim("sub", userId.ToString()) };
         var identity = new ClaimsIdentity(claims, Scheme.Name);
         var principal = new ClaimsPrincipal(identity);
         var ticket = new AuthenticationTicket(principal, Scheme.Name);
