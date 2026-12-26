@@ -47,6 +47,31 @@ namespace OpenQiraa.Infrastructure.Migrations
                     b.ToTable("Lemmas");
                 });
 
+            modelBuilder.Entity("OpenQiraa.Domain.Entities.Progress.DailyVocabularyProgress", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("KnownLemmaCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Date")
+                        .IsUnique();
+
+                    b.ToTable("DailyVocabularyProgress");
+                });
+
             modelBuilder.Entity("OpenQiraa.Domain.Entities.Root", b =>
                 {
                     b.Property<Guid>("Id")
