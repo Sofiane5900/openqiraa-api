@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using OpenQiraa.Domain.Entities;
 
-namespace OpenQiraa.Application.Common;
+namespace OpenQiraa.Application.Common.Interfaces;
 
 public interface IAppDbContext
 {

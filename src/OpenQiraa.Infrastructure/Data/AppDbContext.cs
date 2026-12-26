@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using OpenQiraa.Application.Common;
+using OpenQiraa.Application.Common.Interfaces;
 using OpenQiraa.Domain.Entities;
 
 namespace OpenQiraa.Infrastructure.Data;

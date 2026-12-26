@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using OpenQiraa.Application.Common;
+using OpenQiraa.Application.Common.Interfaces;
 using OpenQiraa.Infrastructure.Data;
 
 namespace Microsoft.Extensions.DependencyInjection;
