@@ -1,4 +1,5 @@
 using Scalar.AspNetCore;
+using Serilog;
 
 namespace OpenQiraa.Api;
 
@@ -8,6 +9,9 @@ public class Program
     {
         // config phase
         var builder = WebApplication.CreateBuilder(args);
+        builder.Host.UseSerilog(
+            (context, configuration) => configuration.ReadFrom.Configuration(context.Configuration)
+        );
         builder
             .Services.AddApplicationServices()
             .AddInfrastructureServices(builder.Configuration)
@@ -21,6 +25,7 @@ public class Program
             app.MapScalarApiReference();
         }
 
+        app.UseSerilogRequestLogging();
         app.UseHttpsRedirection();
         app.UseAuthentication();
         app.UseAuthorization();
