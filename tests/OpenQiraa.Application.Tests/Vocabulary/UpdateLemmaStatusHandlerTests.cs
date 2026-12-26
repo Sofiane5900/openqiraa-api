@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using OpenQiraa.Application.Common.Interfaces;
 using OpenQiraa.Application.Vocabulary.Lemmas.Commands.UpdateLemmaStatus;
@@ -15,7 +16,11 @@ public sealed class UpdateLemmaStatusHandlerTests
     {
         // Arrange
         _currentUser.Setup(u => u.Id).Returns((string?)null);
-        var handler = new UpdateLemmaStatusHandler(_db.Object, _currentUser.Object);
+        var handler = new UpdateLemmaStatusHandler(
+            _db.Object,
+            _currentUser.Object,
+            NullLogger<UpdateLemmaStatusHandler>.Instance
+        );
         var command = new UpdateLemmaStatusCommand(Guid.NewGuid(), LemmaStatus.Learning1);
 
         // Act
