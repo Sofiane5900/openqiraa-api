@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using OpenQiraa.Api.Auth;
 using OpenQiraa.Api.Authorization;
+using OpenQiraa.Api.ExceptionHandling;
 using OpenQiraa.Application.Common;
 using OpenQiraa.Application.Common.Interfaces;
 
@@ -14,6 +15,8 @@ public static class DependencyInjection
     )
     {
         services.AddControllers();
+        services.AddExceptionHandler<GlobalExceptionHandler>();
+        services.AddProblemDetails();
         services.AddOpenApi();
 
         services.AddHttpContextAccessor();

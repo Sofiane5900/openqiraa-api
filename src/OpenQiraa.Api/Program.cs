@@ -19,6 +19,8 @@ public class Program
 
         // execution phase
         var app = builder.Build();
+        app.UseExceptionHandler();
+
         if (app.Environment.IsDevelopment())
         {
             app.MapOpenApi();
