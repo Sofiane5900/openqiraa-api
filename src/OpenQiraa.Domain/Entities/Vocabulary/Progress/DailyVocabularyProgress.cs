@@ -8,14 +8,9 @@ public sealed class DailyVocabularyProgress : BaseEntity
     public DateOnly Date { get; private set; }
     public int KnownLemmaCount { get; private set; }
 
-    private DailyVocabularyProgress(string userId, DateOnly date, int knownLemmaCount)
-    {
-        UserId = userId;
-        Date = date;
-        KnownLemmaCount = knownLemmaCount;
-    }
+    private DailyVocabularyProgress() { }
 
-    public static DailyVocabularyProgress Create(
+    public DailyVocabularyProgress(
         string userId,
         DateOnly date,
         int knownLemmaCount,
@@ -36,7 +31,8 @@ public sealed class DailyVocabularyProgress : BaseEntity
         {
             throw new DomainException("Known lemmas should not be below 0.");
         }
-
-        return new DailyVocabularyProgress(userId, date, knownLemmaCount);
+        UserId = userId;
+        Date = date;
+        KnownLemmaCount = knownLemmaCount;
     }
 }
