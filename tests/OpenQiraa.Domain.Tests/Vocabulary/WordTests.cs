@@ -51,7 +51,7 @@ public class WordTests
 
         DomainException exception = Should.Throw<DomainException>(act);
 
-        exception.Message.ShouldBe("A lemma is required.");
+        exception.Message.ShouldBe("A lemma id is required.");
     }
 
     [Theory]

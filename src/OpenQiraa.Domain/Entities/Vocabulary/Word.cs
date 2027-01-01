@@ -25,7 +25,7 @@ public sealed class Word : BaseEntity
         }
         if (lemmaId == Guid.Empty)
         {
-            throw new DomainException("A lemma is required.");
+            throw new DomainException("A lemma id is required.");
         }
 
         ArabicText = arabicTextTrimmed;
