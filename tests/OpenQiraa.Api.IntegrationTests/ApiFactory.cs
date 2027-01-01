@@ -120,7 +120,12 @@ internal sealed class TestAuthHandler : AuthenticationHandler<AuthenticationSche
             return Task.FromResult(AuthenticateResult.NoResult());
         }
 
-        var claims = new[] { new Claim("sub", userId.ToString()) };
+        var claims = new[]
+        {
+            new Claim("sub", userId.ToString()),
+            // Satisfies the CanWriteDefinitions policy, like an Auth0 token with the permission.
+            new Claim("permissions", "write:definitions"),
+        };
         var identity = new ClaimsIdentity(claims, Scheme.Name);
         var principal = new ClaimsPrincipal(identity);
         var ticket = new AuthenticationTicket(principal, Scheme.Name);
