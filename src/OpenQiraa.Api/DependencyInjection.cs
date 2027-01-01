@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using OpenQiraa.Api.Auth;
 using OpenQiraa.Api.Authorization;
 using OpenQiraa.Api.ExceptionHandling;
-using OpenQiraa.Application.Common;
 using OpenQiraa.Application.Common.Interfaces;
+using OpenQiraa.Application.Vocabulary.Progress;
+using OpenQiraa.Infrastructure.Jobs;
 
 namespace OpenQiraa.Api;
 
@@ -21,6 +23,8 @@ public static class DependencyInjection
 
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddHostedService<DailyVocabularyProgressJob>();
 
         services
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

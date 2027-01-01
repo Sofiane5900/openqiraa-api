@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using OpenQiraa.Application.Common.Interfaces;
 using OpenQiraa.Domain.Entities;
+using OpenQiraa.Domain.Entities.Progress;
 
 namespace OpenQiraa.Infrastructure.Data;
 
@@ -13,6 +14,7 @@ public sealed class AppDbContext : DbContext, IAppDbContext
     public DbSet<Root> Roots { get; set; }
     public DbSet<UserLemma> UserLemmas { get; set; }
     public DbSet<Word> Words { get; set; }
+    public DbSet<DailyVocabularyProgress> DailyVocabularyProgresses { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

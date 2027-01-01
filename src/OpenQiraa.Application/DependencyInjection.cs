@@ -1,6 +1,7 @@
 using OpenQiraa.Application.Vocabulary.Lemmas.Commands;
 using OpenQiraa.Application.Vocabulary.Lemmas.Commands.UpdateLemmaStatus;
 using OpenQiraa.Application.Vocabulary.Lemmas.Queries.GetLemmaDetails;
+using OpenQiraa.Application.Vocabulary.Progress;
 
 namespace Microsoft.Extensions.DependencyInjection;
 
@@ -11,6 +12,7 @@ public static class DependencyInjection
         services.AddScoped<GetLemmaDetailsHandler>();
         services.AddScoped<UpdateLemmaDefinitionHandler>();
         services.AddScoped<UpdateLemmaStatusHandler>();
+        services.AddScoped<CreateDailyVocabularyProgressHandler>();
 
         return services;
     }
