@@ -1,6 +1,6 @@
 # PRD — Lecteur fuṣḥā (nom de travail : Qira'a)
 
-Nov 19, 2026 · @Sufyan
+30 déc. 2026 · @Sufyan — v2 (alignée sur le code existant, SQL Server, Auth0, pas d'Azure)
 
 ## 1. Vision
 
@@ -13,9 +13,11 @@ Nov 19, 2026 · @Sufyan
 | Le produit sert vraiment à son créateur | Jours d'utilisation par semaine | 5 jours sur 7 pendant 3 mois |
 | On lit de vrais textes | Passages lus par utilisateur et par semaine | 10 et plus |
 | Le vocabulaire grandit | Mots passés au statut « connu » par mois | 150 et plus |
-| Le projet démontre un niveau entreprise | Déploiement automatique sur Azure, couverture de tests du Domain, monitoring actif | Pipeline vert, couverture 80 % et plus, monitoring actif |
+| Le projet démontre un niveau entreprise | Pipeline de tests vert à chaque commit, couverture du Domain et de l'Application, logs structurés | Couverture 80 % et plus, 3 niveaux de tests (unitaires, intégration), logs exploitables |
 
-Le produit a deux finalités assumées : un outil utile pour apprendre l'arabe, et un projet de référence en .NET, Azure et architecture d'entreprise.
+Le produit a deux finalités assumées : un outil utile pour apprendre l'arabe, et un projet de référence en .NET et en architecture logicielle propre.
+
+La V1 tourne la boucle complète : **lire → marquer → réviser → voir sa progression**, avec l'import des livres par l'administrateur (moi).
 
 ## 2. Problème et utilisateurs
 
@@ -24,9 +26,8 @@ Les outils existants obligent à jongler entre plusieurs apps, et aucun n'est pe
 | Outil | Ce qui manque |
 | --- | --- |
 | Anki | Les mots sont révisés hors contexte ; on ne les recroise pas assez dans des textes |
-| Sluka, LingQ | Il faut trouver et importer ses textes soi-même ; LingQ est payant ; rien de spécifique à l'arabe (racines, voyelles courtes) |
+| LingQ | Il faut trouver et importer ses textes soi-même ; payant ; rien de spécifique à l'arabe (racines, voyelles courtes) |
 | Vocabulle | Centré sur le vocabulaire d'un cursus ; pas de lecture libre de livres |
-| Nusoos | Payant au-delà de 3 textes par niveau ; en anglais |
 
 **Personas**
 
@@ -34,22 +35,21 @@ Les outils existants obligent à jongler entre plusieurs apps, et aucun n'est pe
 | --- | --- | --- |
 | L'étudiant autonome (persona principal) | Francophone, A1 à B1, étudie seul ou en cours du soir | Lire des textes à son niveau et retenir le vocabulaire sans jongler entre trois apps |
 | L'apprenant d'héritage | Comprend un dialecte, ne lit pas la fuṣḥā | Passer à la lecture de l'arabe standard |
-| L'administrateur de contenu | Toi, au départ | Importer des livres libres, vérifier l'analyse des mots, publier les passages |
+| L'administrateur de contenu | Moi | Importer des livres libres, vérifier l'analyse des mots, publier les passages |
 
 ## 3. Périmètre
 
-La V1 couvre la boucle complète : lire → marquer → réviser → voir sa progression. Tout le reste attend.
-
 **Dans la V1**
 
-- Comptes utilisateurs (inscription, connexion, suppression du compte).
+- Comptes utilisateurs gérés par Auth0 (inscription, connexion, réinitialisation).
 - Bibliothèque de livres libres, découpés en passages (les « histoires »).
-- Import de livres par un administrateur, avec analyse automatique des mots.
+- Import de livres par l'administrateur, avec analyse automatique des mots.
 - Lecteur avec marquage des mots en pointillés selon leur statut.
 - Dictionnaire arabe-français intégré au lecteur.
 - Banque de mots personnelle.
 - Flashcards créées depuis la banque, avec révision espacée.
-- Tableau de bord de progression.
+- Tableau de bord de progression (dont la courbe des mots connus par jour).
+- Suppression du compte et des données personnelles.
 
 **Hors V1**
 
@@ -62,19 +62,18 @@ La V1 couvre la boucle complète : lire → marquer → réviser → voir sa pro
 
 ## 4. Exigences fonctionnelles — lecture
 
-Chaque user story a un identifiant pour pouvoir la reprendre telle quelle dans le backlog (GitHub Issues ou Azure Boards). Priorités : **M** = indispensable en V1, **S** = souhaitable en V1.
+Priorités : **M** = indispensable en V1, **S** = souhaitable en V1.
 
-### E1 — Authentification et compte
+### E1 — Authentification et compte (déléguée à Auth0)
 
 | ID | User story | Critères d'acceptation | Prio |
 | --- | --- | --- | --- |
-| AUTH-1 | En tant que visiteur, je crée un compte avec mon e-mail et un mot de passe | Mot de passe haché, règles de complexité ; e-mail vérifié par lien ; à la connexion, l'API émet un JWT d'accès signé, valable 15 min | M |
-| AUTH-2 | En tant qu'utilisateur, je reste connecté entre deux visites | Refresh token dans un cookie HttpOnly, Secure, SameSite ; rotation à chaque utilisation ; un refresh token déjà utilisé révoque toute la session ; la déconnexion révoque le refresh token | M |
-| AUTH-3 | En tant qu'utilisateur, je supprime mon compte et toutes mes données | Suppression définitive de la banque de mots, des flashcards et des statistiques sous 30 jours ; confirmation demandée | M |
-| AUTH-4 | En tant qu'administrateur, j'accède à l'espace d'administration | Rôle « Admin » ; les routes d'administration renvoient 403 aux autres rôles | M |
-| AUTH-5 | En tant qu'utilisateur, je réinitialise mon mot de passe oublié | Lien à usage unique envoyé par e-mail, valable 1 h ; tous les refresh tokens révoqués après le changement ; même réponse que l'e-mail existe ou non | M |
-| AUTH-6 | En tant que propriétaire du service, je protège les routes d'authentification | Verrouillage du compte après 5 échecs pendant 15 min ; limitation de débit sur login, inscription et réinitialisation ; journalisation des connexions échouées | M |
-| AUTH-7 | En tant qu'utilisateur, je me connecte avec Google ou Microsoft | Hors V1 : à ajouter ensuite en connexion externe OAuth, qui finit par émettre le même JWT maison | — |
+| AUTH-1 | En tant que visiteur, je crée un compte et me connecte | Inscription et connexion via Auth0 (e-mail / mot de passe, vérification d'e-mail par Auth0) ; l'API valide les jetons JWT : émetteur, audience, expiration, signature | M |
+| AUTH-2 | En tant qu'utilisateur, je reste connecté entre deux visites | Session et renouvellement du jeton gérés côté Auth0 / frontend ; l'API reste sans état | M |
+| AUTH-3 | En tant qu'utilisateur, je supprime mon compte et toutes mes données | Suppression définitive de la banque de mots, des flashcards et des statistiques sous 30 jours ; confirmation demandée ; le compte Auth0 est supprimé séparément | M |
+| AUTH-4 | En tant qu'administrateur, j'accède aux fonctions d'administration | Permission `write:definitions` (claim `permissions`) exigée par la policy `CanWriteDefinitions` ; les routes protégées renvoient 403 aux autres | M |
+| AUTH-5 | En tant qu'utilisateur, je réinitialise mon mot de passe oublié | Géré par Auth0 (courriel de réinitialisation) | M |
+| AUTH-6 | En tant que propriétaire, je protège les endpoints | Protection anti-force brute côté Auth0 ; limitation de débit sur les endpoints sensibles de l'API | S |
 
 ### E2 — Bibliothèque
 
@@ -82,7 +81,7 @@ Chaque user story a un identifiant pour pouvoir la reprendre telle quelle dans l
 | --- | --- | --- | --- |
 | LIB-1 | En tant qu'utilisateur, je parcours les livres disponibles | Liste avec titre, auteur, niveau estimé, nombre de passages, couverture | M |
 | LIB-2 | En tant qu'utilisateur, je vois quelle part d'un livre je comprends déjà | Pourcentage de mots connus affiché sur chaque livre et chaque passage, calculé sur les lemmes | M |
-| LIB-3 | En tant qu'utilisateur, je filtre par niveau et par catégorie (contes, littérature, histoire, textes religieux) | Filtres combinables ; tri par « le plus adapté à mon niveau » | S |
+| LIB-3 | En tant qu'utilisateur, je filtre par niveau et par catégorie | Filtres combinables ; tri par « le plus adapté à mon niveau » | S |
 | LIB-4 | En tant qu'utilisateur, je reprends ma lecture là où je l'avais laissée | Dernier passage lu mémorisé par livre ; bouton « Continuer » | M |
 | LIB-5 | En tant qu'utilisateur, je vois la source et la licence de chaque livre | Auteur, éditeur d'origine, licence et lien affichés sur la fiche du livre | M |
 
@@ -102,7 +101,7 @@ Chaque user story a un identifiant pour pouvoir la reprendre telle quelle dans l
 | ID | User story | Critères d'acceptation | Prio |
 | --- | --- | --- | --- |
 | READ-1 | En tant qu'utilisateur, je lis un passage en arabe, de droite à gauche | Police arabe lisible, taille réglable, interligne confortable | M |
-| READ-2 | En tant qu'utilisateur, je vois chaque mot marqué selon son statut | Nouveau : pointillés bleus ; En cours 1 à 4 : pointillés jaunes de plus en plus pâles ; Connu et Ignoré : sans marque | M |
+| READ-2 | En tant qu'utilisateur, je vois chaque mot marqué selon son statut | Statuts du domaine déjà en place : Nouveau, En cours 1 à 4, Connu, Ignoré. Nouveau : pointillés bleus ; En cours : pointillés jaunes de plus en plus pâles ; Connu et Ignoré : sans marque | M |
 | READ-3 | En tant qu'utilisateur, je touche ou survole un mot pour voir sa fiche | Traduction, racine, lemme, catégorie grammaticale ; affichage en moins de 200 ms | M |
 | READ-4 | En tant qu'utilisateur, je change le statut d'un mot depuis sa fiche | Boutons Nouveau, 1, 2, 3, 4, Connu, Ignorer ; raccourcis clavier 1 à 4, K et X ; le statut s'applique au lemme, donc à toutes ses formes dans tous les livres | M |
 | READ-5 | En tant qu'utilisateur, je choisis l'affichage des voyelles courtes | Trois modes : partout, seulement sur les mots non connus, jamais | M |
@@ -145,70 +144,65 @@ Chaque user story a un identifiant pour pouvoir la reprendre telle quelle dans l
 | ID | User story | Critères d'acceptation | Prio |
 | --- | --- | --- | --- |
 | DASH-1 | En tant qu'utilisateur, je vois mes chiffres clés | Mots connus, mots en cours, cartes à réviser aujourd'hui, passages lus cette semaine | M |
-| DASH-2 | En tant qu'utilisateur, je vois l'évolution de mon vocabulaire | Courbe du nombre de mots connus par jour sur 30, 90 et 365 jours | M |
+| DASH-2 | En tant qu'utilisateur, je vois l'évolution de mon vocabulaire | Courbe du nombre de mots connus par jour sur 30, 90 et 365 jours ; données fournies par les instantanés quotidiens (`DailyVocabularyProgress`, job déjà commencé) | M |
 | DASH-3 | En tant qu'utilisateur, je vois ma régularité | Calendrier des jours de lecture et de révision ; pas de pénalité en cas de jour manqué | S |
 | DASH-4 | En tant qu'utilisateur, on me suggère le prochain passage à lire | Le passage où je connais entre 90 et 98 % des mots et qui contient le plus de mes mots en cours | M |
 | DASH-5 | En tant qu'utilisateur, je vois mes mots connus par catégorie | Répartition verbes, noms, adjectifs, particules (d'après la catégorie du lemme) ; nombre de racines couvertes ; clic sur une catégorie → la liste filtrée dans la banque | M |
-| DASH-6 | En tant qu'utilisateur, je vois une projection de mon niveau | À mon rythme des 30 derniers jours, date estimée pour atteindre chaque palier de vocabulaire ; paliers indicatifs par niveau, paramétrables, affichés comme une estimation et non comme un niveau officiel | S |
+| DASH-6 | En tant qu'utilisateur, je vois une projection de mon niveau | À mon rythme des 30 derniers jours, date estimée pour atteindre chaque palier de vocabulaire ; paliers indicatifs, paramétrables | S |
 
 ## 6. Exigences non fonctionnelles
 
 | Domaine | Exigence | Comment on la vérifie |
 | --- | --- | --- |
-| Performance | Ouverture d'un passage en moins de 1 s ; fiche d'un mot en moins de 200 ms ; changement de statut en moins de 300 ms | Tests de charge, métriques de monitoring |
-| Disponibilité | 99 % mensuel visé (projet personnel) ; un import en échec ne bloque jamais la lecture | Health checks, alertes Azure Monitor |
-| Fiabilité de l'import | Un message traité deux fois ne crée pas de doublon (traitement idempotent) ; 3 tentatives, puis l'import est mis de côté avec son erreur | Tests d'intégration sur l'import |
-| Sécurité | JWT signés par l'API (clé de signature dans Key Vault, rotation de clé possible), validation de l'émetteur, de l'audience et de l'expiration ; refresh tokens stockés hachés ; secrets dans Key Vault ; HTTPS partout ; accès aux ressources Azure par identité managée, sans chaîne de connexion en clair | Revue de configuration, analyse de dépendances (Dependabot), en-têtes de sécurité |
+| Performance | Ouverture d'un passage en moins de 1 s ; fiche d'un mot en moins de 200 ms ; changement de statut en moins de 300 ms | Tests de charge, mesures |
+| Fiabilité de l'import | Un traitement répété ne crée pas de doublon (idempotent) ; 3 tentatives, puis l'import est mis de côté avec son erreur | Tests d'intégration sur l'import |
+| Sécurité | Validation des JWT Auth0 (émetteur, audience, expiration) ; HTTPS partout ; secrets hors du code (user-secrets en dev, variables d'environnement) ; analyse des dépendances (Dependabot) | Revue de configuration, tests d'autorisation |
 | Isolation des données | Un utilisateur ne voit jamais la banque d'un autre | Tests d'autorisation automatisés sur chaque endpoint |
-| RGPD | Données minimales (e-mail, banque de mots, statistiques) ; export et suppression du compte ; hébergement en région Europe | Fonctions d'export et de suppression testées |
+| RGPD | Données minimales (e-mail côté Auth0, banque de mots, statistiques) ; export et suppression du compte | Fonctions d'export et de suppression testées |
 | Arabe et RTL | Affichage droite-gauche correct, y compris dans les interfaces mixtes français-arabe ; recherche insensible aux voyelles courtes, à la hamza et aux variantes d'alif (normalisation) | Tests unitaires sur la normalisation ; revue visuelle |
-| Accessibilité | Navigation au clavier dans le lecteur ; contrastes suffisants pour les pointillés ; taille du texte réglable | Audit d'accessibilité automatisé et revue manuelle |
-| Observabilité | Logs structurés, traces distribuées de l'API au worker et au service d'analyse, métriques métier (mots marqués, passages lus) | Outils de monitoring d'Azure |
-| Qualité du code | Couverture de 80 % et plus sur Domain et Application ; analyse statique ; aucun merge sans pipeline vert | Pipeline CI/CD, protection de la branche principale |
-| Coûts | Moins de 20 € par mois en V1 ; alerte de budget active | Azure Cost Management |
+| Accessibilité | Navigation au clavier dans le lecteur ; contrastes suffisants pour les pointillés ; taille du texte réglable | Audit automatisé et revue manuelle |
+| Observabilité | Logs structurés (Serilog, en place) : une ligne par requête, une ligne par action métier, erreurs avec contexte | Relecture des logs |
+| Qualité du code | Couverture de 80 % et plus sur Domain et Application ; commits conventionnels ; branches protégées | Pipeline CI, couverture |
 
 ## 7. Contraintes techniques
 
-Le PRD fixe seulement ce que le projet doit faire pratiquer. Les autres choix techniques se prennent au fil du projet, chacun avec une note de décision (ADR).
+**Imposé** (en place dans le code)
 
-**Imposé**
+- API en ASP.NET Core, architecture en couches : `OpenQiraa.Domain`, `OpenQiraa.Application`, `OpenQiraa.Infrastructure`, `OpenQiraa.Api`.
+- Base de données : **SQL Server** (EF Core, conteneur Docker en développement).
+- Authentification déléguée à **Auth0** : l'API valide les JWT ; l'autorisation fine par policies (claim `permissions`).
+- Conteneurs Docker (`docker-compose` pour l'environnement local : API + SQL Server).
+- Tests sur trois niveaux : unitaires (Shouldly, Moq), intégration API (Testcontainers SQL Server + `WebApplicationFactory`).
 
-- API en ASP.NET Core.
-- Authentification JWT faite maison : inscription, connexion, refresh tokens.
-- Conteneurs Docker.
-- Hébergement sur Azure.
-- Base de données : PostgreSQL (Azure Database for PostgreSQL Flexible Server).
-- CI/CD : chaque commit sur la branche principale est testé et déployé automatiquement.
-- Production ready : tests automatisés, monitoring, secrets hors du code, infrastructure reproductible.
+**À décider au fil du projet** (chacun avec une note de décision, ADR)
 
-**À décider au fil du projet**
-
+- L'hébergement de production (conteneurs Docker ; pas d'Azure — hébergeur à choisir, ou local).
+- Le stack du frontend et du lecteur RTL.
 - Le composant d'analyse linguistique des mots arabes (lemme, racine, voyelles).
-- Comment l'import tourne en arrière-plan.
+- Le dictionnaire arabe-français sous licence libre.
 - L'algorithme de répétition espacée.
-- Le dictionnaire arabe-français.
+- Un pipeline CI (GitHub Actions) si l'on veut le « pipeline vert » de l'objectif qualité.
 
 ## 8. Jalons
 
-Chaque jalon se termine par un déploiement en production sur Azure. Chaque story est livrée avec ses tests, en tranches verticales. Règles et sources : `Jalons-regles-et-sources.md`.
+Chaque jalon se termine par une démo utilisable en local (`docker-compose up`). Chaque story est livrée avec ses tests, en tranches verticales.
 
-1. **J0 — Squelette marchant** : première tranche avec Lemma (EF Core, PostgreSQL en docker-compose, `GET /lemmas/{id}`), Docker, CI/CD jusqu'à Azure, secrets hors du code, health check, alerte de budget.
-    - Terminé quand : un commit sur la branche principale se retrouve en production sans intervention manuelle.
-2. **J1 — Authentification** : AUTH-1, 2, 4, 5, 6.
-    - Terminé quand : tu crées un compte, tu te connectes et tu réinitialises ton mot de passe.
-3. **J2 — Bibliothèque** : un livre ajouté à la main, LIB-1, 5.
+1. **J0 — Squelette marchant** ✅ *(terminé en déc. 2026)*
+    - La tranche verticale Lemma existe de bout en bout : domaine riche et testé, `GET /api/lemmas/{id}`, `PUT /definition` (policy admin), `PUT /status`, SQL Server dans Docker, Serilog, gestion globale des exceptions, 120 tests.
+    - Reste optionnel : health check, pipeline CI.
+2. **J1 — Bibliothèque** : un livre ajouté à la main, LIB-1, LIB-5.
     - Terminé quand : tu parcours la bibliothèque et tu ouvres la fiche d'un livre.
-4. **J3 — Lecteur et banque de mots** : corpus pré-analysé, READ-1 à 4, BANK-1, 2, DICT-1, 3, LIB-4.
+3. **J2 — Lecteur et banque de mots** : corpus pré-analysé, READ-1 à 4, BANK-1, 2, DICT-1, 3, LIB-4. Le frontend démarre ici (connexion Auth0 incluse).
     - Terminé quand : tu lis un passage, tu vois la traduction d'un mot et ta banque se remplit.
-5. **J4 — Import automatique** : IMP-1 à 3 et 5.
+4. **J3 — Import automatique** : IMP-1 à 3 et 5.
     - Terminé quand : 5 livres importés et publiés sans toucher à la base à la main.
-6. **J5 — Révisions** : CARD-1 à 3, BANK-4, 5, READ-5.
+5. **J4 — Révisions** : CARD-1 à 3, BANK-4, 5, READ-5.
     - Terminé quand : tu révises chaque jour avec des cartes issues de tes lectures.
-7. **J6 — Tableau de bord et production** : DASH-1, 2, 4, 5, LIB-2, monitoring et alertes, AUTH-3 (avant d'ouvrir à d'autres utilisateurs).
-    - Terminé quand : la V1 est utilisable au quotidien et surveillée.
-8. **Après la V1** : les stories « S », puis le journal, l'audio et l'import par les utilisateurs.
+6. **J5 — Tableau de bord et finitions** : DASH-1, 2, 4, 5, LIB-2, AUTH-3 (avant d'ouvrir à d'autres utilisateurs). L'instantané quotidien des mots connus (`DailyVocabularyProgress` + son job) est déjà commencé.
+    - Terminé quand : la V1 est utilisable au quotidien.
+7. **Après la V1** : les stories « S », puis le journal, l'audio et l'import par les utilisateurs.
 
-**Fenêtre de mars 2027** : J0 à J3 sont visés avant le démarrage du poste en mars 2027. J4 à J6 sont hors de cette fenêtre et se poursuivent ensuite ; c'est un choix de périmètre assumé, pas un échec.
+**Fenêtre de mars 2027** : J1 et J2 sont visés avant le démarrage du poste en mars 2027. J3 à J5 se poursuivent ensuite ; c'est un choix de périmètre assumé, pas un échec.
 
 ## 9. Risques et questions ouvertes
 
@@ -219,12 +213,35 @@ Chaque jalon se termine par un déploiement en production sur Azure. Chaque stor
 | Erreurs de l'analyse automatique des mots (lemme, racine, voyelles) | Mots mal regroupés, mauvaise traduction | Écran de relecture admin (IMP-4) ; garder la forme d'origine à côté de l'analyse |
 | Peu de textes libres de niveau intermédiaire | Trou entre contes pour enfants et classiques difficiles | Commencer par StoryWeaver et Hindawi ; écrire ou faire écrire des textes intermédiaires sous licence libre |
 | Licences mal vérifiées | Retrait de contenu, problème juridique | Champ licence obligatoire (IMP-5) ; liste des livres validée avant publication |
-| Analyse linguistique dépendante d'un composant externe | Import bloqué ou analyse de mauvaise qualité si le composant est indisponible, difficile à intégrer ou peu fiable | Corpus pré-analysé pour les premiers jalons, afin que le lecteur et la banque de mots n'en dépendent pas ; intégration du composant ensuite, derrière une interface remplaçable |
-| Complexité trop grande pour un projet solo | Projet abandonné avant la V1 | Jalons courts, chacun déployé ; ne pas découper en microservices au-delà de ce que prévoit l'architecture |
-| Coûts Azure | Facture inattendue | Alerte de budget dès J0 ; offres gratuites ; arrêt des environnements de test hors usage |
+| Analyse linguistique dépendante d'un composant externe | Import bloqué ou analyse de mauvaise qualité | Corpus pré-analysé pour les premiers jalons ; intégration ensuite, derrière une interface remplaçable |
+| Dépendance à Auth0 (service externe) | Si Auth0 change de tarif ou de conditions, la connexion est impactée | JWT standards, l'API ne stocke aucun secret d'authentification ; migration vers une auth maison possible sans toucher au domaine |
+| Complexité trop grande pour un projet solo | Projet abandonné avant la V1 | Jalons courts, chacun démontrable en local ; pas de découpage au-delà de l'architecture en couches |
 
 **Questions ouvertes**
 
+- Où héberger la V1 (hébergeur conteneurisé, machine perso, ou local seulement) ?
+- Quel stack pour le frontend et le lecteur RTL ?
 - Quelle taille de passage donne la meilleure expérience de lecture ? À tester entre 150 et 400 mots.
 - Quelles éditions numériques des textes religieux reprendre, et sous quelles conditions ?
-- Quels paliers de vocabulaire par niveau utiliser pour la projection du tableau de bord (DASH-6) ?
+- Quels paliers de vocabulaire par niveau pour la projection (DASH-6) ?
+
+## 10. État de la mise en œuvre (déc. 2026)
+
+Snapshot pour situer le PRD par rapport au code — à mettre à jour à chaque jalon.
+
+**En place**
+
+- Architecture en couches `Domain` / `Application` / `Infrastructure` / `Api`.
+- Domaine : `Root`, `Lemma`, `Word`, `UserLemma`, `LemmaStatus` (Nouveau, En cours 1-4, Connu, Ignoré), `ArabicAlphabet` (validation des lettres et harakats), `DailyVocabularyProgress`.
+- Endpoints : `GET /api/lemmas/{id}`, `PUT /api/lemmas/{id}/definition` (204/404/400, policy `CanWriteDefinitions`), `PUT /api/lemmas/{id}/status` (204/404/400, lié à l'utilisateur courant).
+- Auth0 : validation JWT, `ICurrentUser`, policy `write:definitions`.
+- Serilog (logs structurés + une ligne par requête), gestionnaire global d'exceptions (DomainException → 400).
+- Job en cours : instantanés quotidiens des mots connus par utilisateur (`BackgroundService`, `TimeProvider` injectable).
+- Tests : 109 unitaires Domain (Shouldly), 1 unitaire Application (Moq), 10 intégration API (Testcontainers SQL Server).
+
+**Pas encore commencé**
+
+- Entités `Book` / `Passage` et tout le contenu (J1).
+- Dictionnaire, flashcards, tableau de bord (endpoints + UI).
+- Le frontend en entier.
+- L'import de livres.
