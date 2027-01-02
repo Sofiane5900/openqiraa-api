@@ -152,6 +152,95 @@ public sealed class BooksControllerTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task CreateBook_WithValidData_ReturnsCreatedAndSavesBook()
+    {
+        var publisher = await SeedPublisherAsync("Dar Al-Maaref");
+        var client = CreateAuthenticatedClient();
+
+        var response = await client.PostAsJsonAsync(
+            "/api/books",
+            new
+            {
+                title = "ألف ليلة وليلة",
+                author = "تراث شعبي",
+                level = BookLevel.Intermediate,
+                publisherId = publisher.Id,
+                coverUrl = (string?)null
+            }
+        );
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        var saved = await _factory.FirstOrDefaultAsync<Book>(b => b.Title == "ألف ليلة وليلة");
+        saved.ShouldNotBeNull();
+        saved.Author.ShouldBe("تراث شعبي");
+        saved.Level.ShouldBe(BookLevel.Intermediate);
+        saved.PublisherId.ShouldBe(publisher.Id);
+        response.Headers.Location.ShouldNotBeNull();
+        response.Headers.Location.ToString().ShouldContain(saved.Id.ToString());
+    }
+
+    [Fact]
+    public async Task CreateBook_WithUnknownPublisherId_ReturnsNotFound()
+    {
+        var client = CreateAuthenticatedClient();
+
+        var response = await client.PostAsJsonAsync(
+            "/api/books",
+            new
+            {
+                title = "كتاب",
+                author = "مؤلف",
+                level = BookLevel.Beginner,
+                publisherId = Guid.NewGuid(),
+                coverUrl = (string?)null
+            }
+        );
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task CreateBook_WithBlankTitle_ReturnsBadRequest()
+    {
+        var publisher = await SeedPublisherAsync("Al-Maktaba");
+        var client = CreateAuthenticatedClient();
+
+        var response = await client.PostAsJsonAsync(
+            "/api/books",
+            new
+            {
+                title = " ",
+                author = "مؤلف",
+                level = BookLevel.Beginner,
+                publisherId = publisher.Id,
+                coverUrl = (string?)null
+            }
+        );
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task CreateBook_WithoutAuthentication_ReturnsUnauthorized()
+    {
+        var client = _factory.CreateClient();
+
+        var response = await client.PostAsJsonAsync(
+            "/api/books",
+            new
+            {
+                title = "كتاب",
+                author = "مؤلف",
+                level = BookLevel.Beginner,
+                publisherId = Guid.NewGuid(),
+                coverUrl = (string?)null
+            }
+        );
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
     public async Task GetBooks_WithoutAuthentication_ReturnsUnauthorized()
     {
         var client = _factory.CreateClient();

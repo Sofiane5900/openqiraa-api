@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using OpenQiraa.Application.Common.Interfaces;
-using OpenQiraa.Application.Library.Books.Queries;
 using OpenQiraa.Domain.Entities.Library;
 
 namespace OpenQiraa.Application.Library.Books.Queries.GetBooks;

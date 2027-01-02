@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OpenQiraa.Api.Authorization;
+using OpenQiraa.Application.Library.Books.Commands.CreateBook;
 using OpenQiraa.Application.Library.Books.Queries;
 using OpenQiraa.Application.Library.Books.Queries.GetBookById;
 using OpenQiraa.Application.Library.Books.Queries.GetBooks;
@@ -14,11 +16,17 @@ public class BooksController : ControllerBase
 {
     private readonly GetBooksHandler _getBooks;
     private readonly GetBookByIdHandler _getBookById;
+    private readonly CreateBookHandler _createBook;
 
-    public BooksController(GetBooksHandler getBooks, GetBookByIdHandler getBookById)
+    public BooksController(
+        GetBooksHandler getBooks,
+        GetBookByIdHandler getBookById,
+        CreateBookHandler createBook
+    )
     {
         _getBooks = getBooks;
         _getBookById = getBookById;
+        _createBook = createBook;
     }
 
     [HttpGet]
@@ -43,5 +51,22 @@ public class BooksController : ControllerBase
         }
 
         return Ok(dto);
+    }
+
+    [HttpPost]
+    [Authorize(Policy = Policies.CanWriteDefinitions)]
+    public async Task<ActionResult> CreateBook(
+        CreateBookCommand command,
+        CancellationToken ct
+    )
+    {
+        var bookId = await _createBook.HandleAsync(command, ct);
+
+        if (bookId is null)
+        {
+            return NotFound();
+        }
+
+        return CreatedAtAction(nameof(GetById), new { id = bookId }, new { id = bookId });
     }
 }
