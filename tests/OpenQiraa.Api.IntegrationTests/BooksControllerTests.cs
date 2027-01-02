@@ -112,6 +112,46 @@ public sealed class BooksControllerTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task GetById_WithExistingBook_ReturnsBookDetails()
+    {
+        var publisher = new Publisher("Hindawi Foundation", "CC BY 3.0", "مؤلف مجهول");
+        await _factory.AddAsync(publisher);
+        var book = new Book(
+            "مغامرات سندباد",
+            "تراث شعبي",
+            BookLevel.Intermediate,
+            publisher.Id,
+            "https://example.org/sindbad.jpg"
+        );
+        await _factory.AddAsync(book);
+        var client = CreateAuthenticatedClient();
+
+        var response = await client.GetAsync($"/api/books/{book.Id}");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var dto = await response.Content.ReadFromJsonAsync<BookDetailsDto>();
+        dto.ShouldNotBeNull();
+        dto.Id.ShouldBe(book.Id);
+        dto.Title.ShouldBe("مغامرات سندباد");
+        dto.Author.ShouldBe("تراث شعبي");
+        dto.Level.ShouldBe(BookLevel.Intermediate);
+        dto.CoverUrl.ShouldBe("https://example.org/sindbad.jpg");
+        dto.PublisherName.ShouldBe("Hindawi Foundation");
+        dto.License.ShouldBe("CC BY 3.0");
+        dto.OriginalAuthor.ShouldBe("مؤلف مجهول");
+    }
+
+    [Fact]
+    public async Task GetById_WithUnknownBookId_ReturnsNotFound()
+    {
+        var client = CreateAuthenticatedClient();
+
+        var response = await client.GetAsync($"/api/books/{Guid.NewGuid()}");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task GetBooks_WithoutAuthentication_ReturnsUnauthorized()
     {
         var client = _factory.CreateClient();
