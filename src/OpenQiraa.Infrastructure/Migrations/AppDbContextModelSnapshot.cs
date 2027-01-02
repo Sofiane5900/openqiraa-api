@@ -47,6 +47,68 @@ namespace OpenQiraa.Infrastructure.Migrations
                     b.ToTable("Lemmas");
                 });
 
+            modelBuilder.Entity("OpenQiraa.Domain.Entities.Library.Book", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Author")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("CoverUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("PublisherId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PublisherId", "Title")
+                        .IsUnique();
+
+                    b.ToTable("Books");
+                });
+
+            modelBuilder.Entity("OpenQiraa.Domain.Entities.Library.Publisher", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("License")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("OriginalAuthor")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Publishers");
+                });
+
             modelBuilder.Entity("OpenQiraa.Domain.Entities.Progress.DailyVocabularyProgress", b =>
                 {
                     b.Property<Guid>("Id")
@@ -69,7 +131,7 @@ namespace OpenQiraa.Infrastructure.Migrations
                     b.HasIndex("UserId", "Date")
                         .IsUnique();
 
-                    b.ToTable("DailyVocabularyProgress");
+                    b.ToTable("DailyVocabularyProgresses");
                 });
 
             modelBuilder.Entity("OpenQiraa.Domain.Entities.Root", b =>
@@ -150,6 +212,17 @@ namespace OpenQiraa.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Root");
+                });
+
+            modelBuilder.Entity("OpenQiraa.Domain.Entities.Library.Book", b =>
+                {
+                    b.HasOne("OpenQiraa.Domain.Entities.Library.Publisher", "Publisher")
+                        .WithMany()
+                        .HasForeignKey("PublisherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Publisher");
                 });
 
             modelBuilder.Entity("OpenQiraa.Domain.Entities.UserLemma", b =>
