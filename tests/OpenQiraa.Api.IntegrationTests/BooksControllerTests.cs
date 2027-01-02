@@ -71,6 +71,47 @@ public sealed class BooksControllerTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task GetBooks_WithLevelFilter_ReturnsOnlyMatchingBooks()
+    {
+        var publisher = await SeedPublisherAsync("StoryWeaver");
+        var beginner = new Book(
+            "حكايات جحا",
+            "تراث شعبي",
+            BookLevel.Beginner,
+            publisher.Id,
+            null
+        );
+        var advanced = new Book(
+            "رسالة الغفران",
+            "أبو العلاء المعري",
+            BookLevel.Advanced,
+            publisher.Id,
+            null
+        );
+        await _factory.AddAsync(beginner);
+        await _factory.AddAsync(advanced);
+        var client = CreateAuthenticatedClient();
+
+        var response = await client.GetAsync("/api/books?level=Beginner");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var books = await response.Content.ReadFromJsonAsync<List<BookSummaryDto>>();
+        books.ShouldNotBeNull();
+        books.Count.ShouldBe(1);
+        books.ShouldContain(b => b.Id == beginner.Id && b.Level == BookLevel.Beginner);
+    }
+
+    [Fact]
+    public async Task GetBooks_WithInvalidLevel_ReturnsBadRequest()
+    {
+        var client = CreateAuthenticatedClient();
+
+        var response = await client.GetAsync("/api/books?level=Bogus");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task GetBooks_WithoutAuthentication_ReturnsUnauthorized()
     {
         var client = _factory.CreateClient();

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OpenQiraa.Application.Library.Books.Queries;
 using OpenQiraa.Application.Library.Books.Queries.GetBooks;
+using OpenQiraa.Domain.Entities.Library;
 
 namespace OpenQiraa.Api.Controllers;
 
@@ -18,9 +19,12 @@ public class BooksController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<BookSummaryDto>>> GetBooks(CancellationToken ct)
+    public async Task<ActionResult<List<BookSummaryDto>>> GetBooks(
+        BookLevel? level,
+        CancellationToken ct
+    )
     {
-        var books = await _getBooks.HandleAsync(ct);
+        var books = await _getBooks.HandleAsync(level, ct);
 
         return Ok(books);
     }
