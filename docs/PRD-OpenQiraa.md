@@ -187,18 +187,32 @@ Priorités : **M** = indispensable en V1, **S** = souhaitable en V1.
 
 Chaque jalon se termine par une démo utilisable en local (`docker-compose up`). Chaque story est livrée avec ses tests, en tranches verticales.
 
+Dans chaque jalon, les tranches sont numérotées dans l'ordre des dépendances : **la prochaine chose à faire est toujours la première tranche non terminée.** Une tranche terminée est marquée ✅.
+
 1. **J0 — Squelette marchant** ✅ *(terminé en déc. 2026)*
-    - La tranche verticale Lemma existe de bout en bout : domaine riche et testé, `GET /api/lemmas/{id}`, `PUT /definition` (policy admin), `PUT /status`, SQL Server dans Docker, Serilog, gestion globale des exceptions, 120 tests.
-    - Reste optionnel : health check, pipeline CI.
+    - La tranche verticale Lemma de bout en bout : domaine riche et testé, `GET /api/lemmas/{id}`, `PUT /definition` (policy admin), `PUT /status`, SQL Server dans Docker, Serilog, gestion globale des exceptions, 125 tests.
+    - Optionnel : health check, pipeline CI.
 2. **J1 — Bibliothèque** : un livre ajouté à la main, LIB-1, LIB-5.
-    - Terminé quand : tu parcours la bibliothèque et tu ouvres la fiche d'un livre.
-3. **J2 — Lecteur et banque de mots** : corpus pré-analysé, READ-1 à 4, BANK-1, 2, DICT-1, 3, LIB-4. Le frontend démarre ici (connexion Auth0 incluse).
+    - ✅ 1. Entités `Book`, `Publisher`, `BookLevel` + migration ; `GET /api/books` avec filtre de niveau (LIB-1).
+    - 2. `GET /api/books/{id}` : la fiche du livre — publisher, licence, auteur d'origine (LIB-5). Pattern identique à `GetLemmaDetails`.
+    - 3. `POST /api/books` sous la policy admin : l'ajout manuel d'un livre.
+    - Terminé quand : tu parcours la bibliothèque et tu ouvres la fiche d'un livre, avec un vrai livre dedans.
+3. **J2 — Lecteur et banque de mots** : corpus pré-analysé, READ-1 à 4, BANK-1, 2, DICT-1, 3, LIB-2, LIB-4. Le frontend démarre ici (connexion Auth0 incluse).
+    - ✅ Déjà en place : le changement de statut d'un mot par lemme (`PUT /lemmas/{id}/status` = READ-4) et la banque qui se remplit à chaque marquage (`UserLemma` = BANK-1).
+    - 1. Le modèle du corpus : entité `Passage` (un livre → des passages ordonnés) et la façon de rattacher les mots d'un passage aux lemmes. Le socle de tout le jalon, et la plus grosse décision de modélisation du projet.
+    - 2. Lire un passage : `GET /api/books/{id}/passages/{n}` — le texte et le statut de chaque mot pour l'utilisateur (READ-1, READ-2).
+    - 3. Le dictionnaire ar-fr : source sous licence libre, chargement, traduction d'un lemme (DICT-1). La fiche du mot en dépend (READ-3).
+    - 4. La banque filtrable : liste des mots de l'utilisateur, filtres par statut et par racine (BANK-2). Peut avancer en parallèle de la tranche 3.
+    - 5. Les traductions personnelles, prioritaires sur le dictionnaire (DICT-3).
+    - 6. Le pourcentage de compréhension d'un livre et d'un passage (LIB-2), puis le filtre par catégorie (LIB-3).
+    - 7. Reprendre sa lecture : dernier passage lu mémorisé par livre, bouton « Continuer » (LIB-4).
+    - 8. Le frontend démarre : lecteur RTL avec les mots en pointillés, fiche du mot au clic, changement de statut, connexion Auth0 (READ-1 à 4 visibles).
     - Terminé quand : tu lis un passage, tu vois la traduction d'un mot et ta banque se remplit.
 4. **J3 — Import automatique** : IMP-1 à 3 et 5.
     - Terminé quand : 5 livres importés et publiés sans toucher à la base à la main.
 5. **J4 — Révisions** : CARD-1 à 3, BANK-4, 5, READ-5.
     - Terminé quand : tu révises chaque jour avec des cartes issues de tes lectures.
-6. **J5 — Tableau de bord et finitions** : DASH-1, 2, 4, 5, LIB-2, AUTH-3 (avant d'ouvrir à d'autres utilisateurs). L'instantané quotidien des mots connus (`DailyVocabularyProgress` + son job) est déjà commencé.
+6. **J5 — Tableau de bord et finitions** : DASH-1, 2, 4, 5, AUTH-3 (avant d'ouvrir à d'autres utilisateurs). L'instantané quotidien des mots connus (`DailyVocabularyProgress` + son job) est déjà commencé.
     - Terminé quand : la V1 est utilisable au quotidien.
 7. **Après la V1** : les stories « S », puis le journal, l'audio et l'import par les utilisateurs.
 
