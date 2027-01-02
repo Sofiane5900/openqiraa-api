@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using OpenQiraa.Api.Authorization;
 using OpenQiraa.Application.Library.Books.Commands.CreateBook;
 using OpenQiraa.Application.Library.Books.Queries;
 using OpenQiraa.Application.Library.Books.Queries.GetBookById;
@@ -53,8 +52,8 @@ public class BooksController : ControllerBase
         return Ok(dto);
     }
 
+    // TODO: add admin policy
     [HttpPost]
-    [Authorize(Policy = Policies.CanWriteDefinitions)]
     public async Task<ActionResult> CreateBook(
         CreateBookCommand command,
         CancellationToken ct

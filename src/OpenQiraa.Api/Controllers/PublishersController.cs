@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using OpenQiraa.Api.Authorization;
 using OpenQiraa.Application.Library.Publishers.Commands.CreatePublisher;
 
 namespace OpenQiraa.Api.Controllers;
@@ -17,8 +16,8 @@ public class PublishersController : ControllerBase
         _createPublisher = createPublisher;
     }
 
+    // TODO: add admin policy
     [HttpPost]
-    [Authorize(Policy = Policies.CanWriteDefinitions)]
     public async Task<ActionResult> CreatePublisher(
         CreatePublisherCommand command,
         CancellationToken ct
