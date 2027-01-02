@@ -194,7 +194,7 @@ Dans chaque jalon, les tranches sont numérotées dans l'ordre des dépendances 
     - Optionnel : health check, pipeline CI.
 2. **J1 — Bibliothèque** : un livre ajouté à la main, LIB-1, LIB-5.
     - ✅ 1. Entités `Book`, `Publisher`, `BookLevel` + migration ; `GET /api/books` avec filtre de niveau (LIB-1).
-    - 2. `GET /api/books/{id}` : la fiche du livre — publisher, licence, auteur d'origine (LIB-5). Pattern identique à `GetLemmaDetails`.
+    - 2. ✅ `GET /api/books/{id}` : la fiche du livre — publisher, licence, auteur d'origine (LIB-5). Pattern identique à `GetLemmaDetails`.
     - 3. `POST /api/books` sous la policy admin : l'ajout manuel d'un livre.
     - Terminé quand : tu parcours la bibliothèque et tu ouvres la fiche d'un livre, avec un vrai livre dedans.
 3. **J2 — Lecteur et banque de mots** : corpus pré-analysé, READ-1 à 4, BANK-1, 2, DICT-1, 3, LIB-2, LIB-4. Le frontend démarre ici (connexion Auth0 incluse).
