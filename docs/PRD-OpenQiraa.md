@@ -192,10 +192,10 @@ Dans chaque jalon, les tranches sont numérotées dans l'ordre des dépendances 
 1. **J0 — Squelette marchant** ✅ *(terminé en déc. 2026)*
     - La tranche verticale Lemma de bout en bout : domaine riche et testé, `GET /api/lemmas/{id}`, `PUT /definition` (policy admin), `PUT /status`, SQL Server dans Docker, Serilog, gestion globale des exceptions, 125 tests.
     - Optionnel : health check, pipeline CI.
-2. **J1 — Bibliothèque** : un livre ajouté à la main, LIB-1, LIB-5.
+2. **J1 — Bibliothèque** ✅ : un livre ajouté à la main, LIB-1, LIB-5.
     - ✅ 1. Entités `Book`, `Publisher`, `BookLevel` + migration ; `GET /api/books` avec filtre de niveau (LIB-1).
     - 2. ✅ `GET /api/books/{id}` : la fiche du livre — publisher, licence, auteur d'origine (LIB-5). Pattern identique à `GetLemmaDetails`.
-    - 3. `POST /api/books` sous la policy admin : l'ajout manuel d'un livre.
+    - 3. ✅ `POST /api/books` sous la policy admin : l'ajout manuel d'un livre.
     - Terminé quand : tu parcours la bibliothèque et tu ouvres la fiche d'un livre, avec un vrai livre dedans.
 3. **J2 — Lecteur et banque de mots** : corpus pré-analysé, READ-1 à 4, BANK-1, 2, DICT-1, 3, LIB-2, LIB-4. Le frontend démarre ici (connexion Auth0 incluse).
     - ✅ Déjà en place : le changement de statut d'un mot par lemme (`PUT /lemmas/{id}/status` = READ-4) et la banque qui se remplit à chaque marquage (`UserLemma` = BANK-1).
